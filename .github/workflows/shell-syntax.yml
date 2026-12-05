@@ -35,4 +35,4 @@ jobs:
       - name: Check installer does not alter firewall or SSH configuration
         run: |
           ! grep -Eiq '(^|[[:space:]])(ufw|iptables|nft|firewall-cmd)([[:space:]]|$)' install-cdn.sh resume-cdn.sh
-          ! grep -Eiq '(^|[[:space:]])(Port[[:space:]]+[0-9]+|sed .*sshd_config)' install-cdn.sh resume-cdn.sh
+          ! grep -Eq 'sshd_config|(^|[[:space:]])Port[[:space:]]+[0-9]+' install-cdn.sh resume-cdn.sh
