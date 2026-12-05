@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# CDN Installer development build. Fail closed; do not run on production hosts.
+# CDN Set 2 installer.
 set -Eeuo pipefail
 umask 077
-readonly VERSION="0.2.0-dev"
+readonly VERSION="0.3.0"
 readonly CERT_DIR="/etc/ssl/cf"
 readonly CERT_SOURCE_DIR="/etc/ssl/cf"
 readonly WEB_ROOT="/var/www/cdn-installer"
@@ -28,7 +28,7 @@ case "$OS_VERSION_ID" in 22.04|24.04|26.04) ;; *) die "Supported versions are Ub
 command -v apt-get >/dev/null || die "apt-get is required."
 # Install only missing base tools. Never refresh package indexes or upgrade the OS.
 missing=()
-for spec in "curl:curl" "jq:jq" "openssh-client:ssh" "openssl:openssl" "coreutils:install" "util-linux:flock" "iproute2:ss"; do
+for spec in "curl:curl" "jq:jq" "openssh-client:ssh" "openssl:openssl" "coreutils:install" "util-linux:flock" "iproute2:ss" "python3:python3"; do
   pkg="${spec%%:*}"
   bin="${spec#*:}"
   command -v "$bin" >/dev/null 2>&1 || missing+=("$pkg")
@@ -80,10 +80,6 @@ fi
 read -r -p "Continue with certificate setup, 3X-UI, VLESS clients and Nginx deployment? [y/N]: " answer
 [[ "$answer" =~ ^[Yy]$ ]] || exit 0
 
-if ! command -v nginx >/dev/null 2>&1; then
-  log "Installing missing Nginx package (without apt update/upgrade)"
-  DEBIAN_FRONTEND=noninteractive apt-get install -y nginx
-fi
 TMP="$(mktemp -d)"
 cleanup(){
   if [[ "${ACME_CREATED:-0}" == 1 ]]; then
@@ -141,6 +137,11 @@ mv -f "$CERT_STAGE/origin.crt" "$CERT_DIR/origin.crt"
 mv -f "$CERT_STAGE/origin.key" "$CERT_DIR/origin.key"
 mv -f "$CERT_STAGE/cloudflare-aop.pem" "$CERT_DIR/cloudflare-aop.pem"
 rmdir "$CERT_STAGE"
+fi
+
+if ! command -v nginx >/dev/null 2>&1; then
+  log "Installing missing Nginx package (without apt update/upgrade)"
+  DEBIAN_FRONTEND=noninteractive apt-get install -y nginx
 fi
 
 if [[ "$CF_MODE" == proxy ]]; then
