@@ -7,10 +7,10 @@ import sys
 import tempfile
 
 source = Path("lib/install-3xui.sh").read_text(encoding="utf-8")
-match = re.search(r'python3 - "\$result_file" <<\x27PYRESULT\'\n(.*?)\nPYRESULT', source, re.S)
-if not match:
-    raise SystemExit("Could not locate embedded install-result validator")
-validator = match.group(1)
+marker = 'python3 - "$result_file" <<\\'PYRESULT\\'\\n'
+start = source.index(marker) + len(marker)
+end = source.index("\\nPYRESULT", start)
+validator = source[start:end]
 
 def run(entries, expected):
     with tempfile.NamedTemporaryFile("w", encoding="utf-8") as handle:
