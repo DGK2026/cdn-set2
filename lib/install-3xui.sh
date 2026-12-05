@@ -64,10 +64,27 @@ SHIM
         return 1
     }
     chmod 600 "$result_file"
-    bash -c 'set -a; . "$1"; set +a; [[ -n "${XUI_USERNAME:-}" && -n "${XUI_PASSWORD:-}" && "${XUI_PANEL_PORT:-}" =~ ^[0-9]+$ && -n "${XUI_WEB_BASE_PATH:-}" ]]' _ "$result_file" || {
-        echo "3X-UI result file is incomplete or invalid." >&2
-        return 1
-    }
+    # Validate the expected fields without sourcing/executing a root-owned env file.
+    python3 - "$result_file" <<'PYRESULT'
+import re, sys
+allowed = {"XUI_USERNAME", "XUI_PASSWORD", "XUI_PANEL_PORT", "XUI_WEB_BASE_PATH"}
+values = {}
+for raw in open(sys.argv[1], encoding="utf-8"):
+    line = raw.rstrip("\\n")
+    if not line or line.lstrip().startswith("#"):
+        continue
+    match = re.fullmatch(r"([A-Z0-9_]+)=(.*)", line)
+    if not match or match.group(1) not in allowed or match.group(1) in values:
+        raise SystemExit("Unexpected or duplicate entry in install-result.env")
+    values[match.group(1)] = match.group(2).strip("'\\\"")
+if not allowed.issubset(values) or not values["XUI_USERNAME"] or not values["XUI_PASSWORD"]:
+    raise SystemExit("Incomplete install-result.env")
+if not values["XUI_PANEL_PORT"].isdigit() or not 1024 <= int(values["XUI_PANEL_PORT"]) <= 65535:
+    raise SystemExit("Invalid panel port in install-result.env")
+if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", values["XUI_WEB_BASE_PATH"].strip("/")):
+    raise SystemExit("Invalid Web Base Path in install-result.env")
+PYRESULT
+
     echo "[3X-UI] Installed release $tag. Generated panel credentials are in $result_file (root-only)."
 }
 
