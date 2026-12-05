@@ -36,6 +36,8 @@ while IFS='=' read -r key value; do
 done < /etc/x-ui/install-result.env
 [[ "${XUI_PANEL_PORT:-}" =~ ^[0-9]{1,5}$ ]] || die "Invalid XUI_PANEL_PORT in install-result.env."
 ((10#$XUI_PANEL_PORT >= 1024 && 10#$XUI_PANEL_PORT <= 65535)) || die "XUI_PANEL_PORT out of range."
+[[ "${RESULT_SEEN[XUI_WEB_BASE_PATH]:-}" == 1 ]] || die "Missing XUI_WEB_BASE_PATH in install-result.env."
+[[ "${RESULT_SEEN[XUI_DB_TYPE]:-}" == 1 && "${XUI_DB_TYPE:-}" == sqlite ]] || die "resume-cdn requires the SQLite database."
 
 BASE_TOKEN="${XUI_WEB_BASE_PATH#/}"
 BASE_TOKEN="${BASE_TOKEN%/}"
