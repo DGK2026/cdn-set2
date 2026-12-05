@@ -18,13 +18,20 @@ command -v jq >/dev/null 2>&1 || die "jq is required."
 [[ -s /etc/ssl/cf/origin.crt && -s /etc/ssl/cf/origin.key && -s /etc/ssl/cf/cloudflare-aop.pem ]] || die "Cloudflare origin certificate files are incomplete."
 
 # Parse only the settings this script needs; never source the shell file.
+declare -A RESULT_SEEN=()
 while IFS='=' read -r key value; do
+  case "$key" in
+    XUI_PANEL_PORT|XUI_WEB_BASE_PATH|XUI_USERNAME|XUI_PASSWORD|XUI_ACCESS_URL|XUI_API_TOKEN|XUI_DB_TYPE)
+      [[ -z "${RESULT_SEEN[$key]:-}" ]] || die "Duplicate field in install-result.env: $key"
+      RESULT_SEEN[$key]=1
+      ;;
+    ''|'#'*) continue ;;
+    *) die "Unexpected field in install-result.env: $key" ;;
+  esac
   case "$key" in
     XUI_PANEL_PORT) XUI_PANEL_PORT="$value" ;;
     XUI_WEB_BASE_PATH) XUI_WEB_BASE_PATH="$value" ;;
-    XUI_USERNAME|XUI_PASSWORD) : ;;
-    ''|'#'*) : ;;
-    *) die "Unexpected field in install-result.env: $key" ;;
+    XUI_USERNAME|XUI_PASSWORD|XUI_ACCESS_URL|XUI_API_TOKEN|XUI_DB_TYPE) : ;;
   esac
 done < /etc/x-ui/install-result.env
 [[ "${XUI_PANEL_PORT:-}" =~ ^[0-9]{1,5}$ ]] || die "Invalid XUI_PANEL_PORT in install-result.env."
