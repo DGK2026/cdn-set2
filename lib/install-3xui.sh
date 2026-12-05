@@ -66,23 +66,33 @@ SHIM
     chmod 600 "$result_file"
     # Validate the expected fields without sourcing/executing a root-owned env file.
     python3 - "$result_file" <<'PYRESULT'
-import re, sys
-allowed = {"XUI_USERNAME", "XUI_PASSWORD", "XUI_PANEL_PORT", "XUI_WEB_BASE_PATH"}
+import re, shlex, sys
+required = {"XUI_USERNAME", "XUI_PASSWORD", "XUI_PANEL_PORT", "XUI_WEB_BASE_PATH"}
+allowed = required | {"XUI_ACCESS_URL", "XUI_API_TOKEN", "XUI_DB_TYPE"}
 values = {}
-for raw in open(sys.argv[1], encoding="utf-8"):
-    line = raw.rstrip("\\n")
-    if not line or line.lstrip().startswith("#"):
-        continue
-    match = re.fullmatch(r"([A-Z0-9_]+)=(.*)", line)
-    if not match or match.group(1) not in allowed or match.group(1) in values:
-        raise SystemExit("Unexpected or duplicate entry in install-result.env")
-    values[match.group(1)] = match.group(2).strip("'\\\"")
-if not allowed.issubset(values) or not values["XUI_USERNAME"] or not values["XUI_PASSWORD"]:
+with open(sys.argv[1], encoding="utf-8") as source:
+    for raw in source:
+        line = raw.rstrip("\n")
+        if not line or line.lstrip().startswith("#"):
+            continue
+        match = re.fullmatch(r"([A-Z0-9_]+)=(.*)", line)
+        if not match or match.group(1) not in allowed or match.group(1) in values:
+            raise SystemExit("Unexpected or duplicate entry in install-result.env")
+        try:
+            parsed = shlex.split(match.group(2), posix=True)
+        except ValueError:
+            raise SystemExit("Malformed shell-escaped value in install-result.env")
+        if len(parsed) != 1:
+            raise SystemExit("Malformed value in install-result.env")
+        values[match.group(1)] = parsed[0]
+if not required.issubset(values) or not values["XUI_USERNAME"] or not values["XUI_PASSWORD"]:
     raise SystemExit("Incomplete install-result.env")
 if not values["XUI_PANEL_PORT"].isdigit() or not 1024 <= int(values["XUI_PANEL_PORT"]) <= 65535:
     raise SystemExit("Invalid panel port in install-result.env")
 if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", values["XUI_WEB_BASE_PATH"].strip("/")):
     raise SystemExit("Invalid Web Base Path in install-result.env")
+if values.get("XUI_DB_TYPE", "sqlite") != "sqlite":
+    raise SystemExit("3X-UI did not install with the required SQLite database.")
 PYRESULT
 
     echo "[3X-UI] Installed release $tag. Generated panel credentials are in $result_file (root-only)."
