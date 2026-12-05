@@ -31,7 +31,8 @@ while IFS='=' read -r key value; do
   case "$key" in
     XUI_PANEL_PORT) XUI_PANEL_PORT="$value" ;;
     XUI_WEB_BASE_PATH) XUI_WEB_BASE_PATH="$value" ;;
-    XUI_USERNAME|XUI_PASSWORD|XUI_ACCESS_URL|XUI_API_TOKEN|XUI_DB_TYPE) : ;;
+    XUI_DB_TYPE) XUI_DB_TYPE="$value" ;;
+    XUI_USERNAME|XUI_PASSWORD|XUI_ACCESS_URL|XUI_API_TOKEN) : ;;
   esac
 done < /etc/x-ui/install-result.env
 [[ "${XUI_PANEL_PORT:-}" =~ ^[0-9]{1,5}$ ]] || die "Invalid XUI_PANEL_PORT in install-result.env."
