@@ -1,6 +1,7 @@
 # Test checklist
 
-- [ ] Ubuntu 22.04 / 24.04 / 26.04 checks
+- [x] Bash syntax and install-result parser checks on Ubuntu 24.04 / 26.04 CI runners
+- [ ] Full deployment and client connectivity on a disposable Ubuntu 26.04 VPS
 - [ ] Invalid hostname rejection
 - [ ] Cloudflare mode and transport validation
 - [ ] No apt update or apt upgrade
@@ -13,7 +14,7 @@
 - [x] Nginx syntax test and reload are implemented (runtime test still pending)
 - [ ] Landing page is responsive and does not transmit form values
 
-## Implemented in development build (not yet end-to-end tested)
+## Implemented in version 0.3.0 (live deployment checks pending)
 
 - [x] Latest stable 3X-UI installation code (release API, stable tag pinning)
 - [x] SQLite default and localhost-only panel binding code
