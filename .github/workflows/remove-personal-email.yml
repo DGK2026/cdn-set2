@@ -1,0 +1,38 @@
+name: Remove personal email from Git history
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rewrite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complete history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Rewrite author and committer emails
+        env:
+          SAFE_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+          SAFE_NAME: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          git config user.name "$SAFE_NAME"
+          git config user.email "$SAFE_EMAIL"
+          FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch --env-filter '
+            export GIT_AUTHOR_EMAIL="$SAFE_EMAIL"
+            export GIT_COMMITTER_EMAIL="$SAFE_EMAIL"
+          ' -- --all
+          git push --force origin refs/heads/main:refs/heads/main
+          git fetch origin main
+          BAD_EMAILS="$(git log origin/main --format='%ae%n%ce' | sort -u | grep -v -F "$SAFE_EMAIL" || true)"
+          if [ -n "$BAD_EMAILS" ]; then
+            printf 'Unexpected email remains in branch history:\n%s\n' "$BAD_EMAILS"
+            exit 1
+          fi
+          echo "Verified: main history contains only $SAFE_EMAIL"
