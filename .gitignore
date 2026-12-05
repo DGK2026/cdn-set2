@@ -1,0 +1,7 @@
+# Runtime secrets and generated client material
+*.key
+*.pem
+*.crt
+clients.txt
+*.env
+.env
