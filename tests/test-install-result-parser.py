@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the exact install-result.env validator embedded in install-3xui.sh."""
 from pathlib import Path
-import re
 import shlex
 import subprocess
 import sys
