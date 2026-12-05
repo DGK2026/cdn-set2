@@ -17,11 +17,19 @@ command -v jq >/dev/null 2>&1 || die "jq is required."
 [[ -s /etc/x-ui/x-ui.db ]] || die "Missing 3X-UI SQLite database."
 [[ -s /etc/ssl/cf/origin.crt && -s /etc/ssl/cf/origin.key && -s /etc/ssl/cf/cloudflare-aop.pem ]] || die "Cloudflare origin certificate files are incomplete."
 
-set -a
-. /etc/x-ui/install-result.env
-set +a
+# Parse only the settings this script needs; never source the shell file.
+while IFS='=' read -r key value; do
+  case "$key" in
+    XUI_PANEL_PORT) XUI_PANEL_PORT="$value" ;;
+    XUI_WEB_BASE_PATH) XUI_WEB_BASE_PATH="$value" ;;
+    XUI_USERNAME|XUI_PASSWORD) : ;;
+    ''|'#'*) : ;;
+    *) die "Unexpected field in install-result.env: $key" ;;
+  esac
+done < /etc/x-ui/install-result.env
 [[ "${XUI_PANEL_PORT:-}" =~ ^[0-9]{1,5}$ ]] || die "Invalid XUI_PANEL_PORT in install-result.env."
-[[ -n "${XUI_WEB_BASE_PATH:-}" ]] || die "Missing XUI_WEB_BASE_PATH in install-result.env."
+((10#$XUI_PANEL_PORT >= 1024 && 10#$XUI_PANEL_PORT <= 65535)) || die "XUI_PANEL_PORT out of range."
+
 BASE_TOKEN="${XUI_WEB_BASE_PATH#/}"
 BASE_TOKEN="${BASE_TOKEN%/}"
 [[ "$BASE_TOKEN" =~ ^[A-Za-z0-9_-]{16,64}$ ]] || die "Invalid 3X-UI Web Base Path."
