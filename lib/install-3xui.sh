@@ -234,8 +234,29 @@ provision_vless_clients() {
     [[ "$(grep -c '^vless://' "$out_file")" -eq 10 ]] || {
         echo "Expected exactly ten VLESS links in $out_file." >&2; return 1;
     }
-    [[ "$(sed -E 's#^vless://([^@]+)@.*#\1#' "$out_file" | sort -u | wc -l)" -eq 10 ]] || {
-        echo "VLESS link UUIDs are not unique." >&2; return 1;
-    }
+    # Compare the exact UUID set from the saved inbound against the emitted URI set.
+    python3 - "$response" "$inbound_id" "$out_file" <<'PYVERIFY'
+import json, re, sys
+payload = json.load(open(sys.argv[1], encoding="utf-8"))
+inbound_id = int(sys.argv[2])
+inbounds = [item for item in payload.get("obj", []) if item.get("id") == inbound_id]
+if len(inbounds) != 1:
+    raise SystemExit("Expected exactly one matching inbound in API read-back.")
+settings = inbounds[0].get("settings") or {}
+if isinstance(settings, str):
+    settings = json.loads(settings)
+db_ids = [client.get("id") for client in settings.get("clients", [])
+          if client.get("enable", True) and client.get("id")]
+links = []
+for line in open(sys.argv[3], encoding="utf-8"):
+    match = re.match(r"^vless://([0-9a-fA-F-]{36})@", line.strip())
+    if not match:
+        raise SystemExit("Malformed VLESS URI in generated client file.")
+    links.append(match.group(1).lower())
+if len(db_ids) != 10 or len(set(db_ids)) != 10:
+    raise SystemExit("Inbound does not contain ten distinct enabled client UUIDs.")
+if len(links) != 10 or len(set(links)) != 10 or set(links) != {v.lower() for v in db_ids}:
+    raise SystemExit("Generated VLESS URI UUID set does not exactly match the inbound.")
+PYVERIFY
     echo "$inbound_id"
 }
