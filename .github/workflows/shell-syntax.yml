@@ -1,0 +1,27 @@
+name: Shell syntax
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  bash-n:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Bash syntax
+        run: |
+          bash -n install-cdn.sh
+          bash -n resume-cdn.sh
+          bash -n generate-client-links.sh
+          bash -n lib/install-3xui.sh
+      - name: Validate landing-page autofill settings
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("templates/landing-page.html").read_text()
+          assert '<form autocomplete="off"' in html
+          assert 'autocomplete="current-password"' not in html
+          assert 'autocomplete="username"' not in html
+          assert 'autocomplete="new-password"' in html
+          PY
