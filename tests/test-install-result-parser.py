@@ -7,9 +7,9 @@ import sys
 import tempfile
 
 source = Path("lib/install-3xui.sh").read_text(encoding="utf-8")
-marker = "python3 - \"$result_file\" <<'PYRESULT'\\n"
+marker = "python3 - \"$result_file\" <<'PYRESULT'\n"
 start = source.index(marker) + len(marker)
-end = source.index("\\nPYRESULT", start)
+end = source.index("\nPYRESULT", start)
 validator = source[start:end]
 
 def run(entries, expected):
