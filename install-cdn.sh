@@ -71,6 +71,7 @@ done
 [[ -n "$PANEL_PORT" ]] || die "Could not find a free panel TCP port."
 BASE_PATH="/$(random_hex 16)/"
 BASE_PATH_TOKEN="${BASE_PATH#/}"
+BASE_PATH_TOKEN="${BASE_PATH_TOKEN%/}"
 TRANSPORT_PATH="/api/v$(shuf -i 1-4 -n 1)/$(random_hex 8)"
 
 printf '\nHostname: %s\nCloudflare: %s\nTransport: %s\nPlanned panel port: %s\nPlanned base path: %s\nTransport path: %s\n' "$DOMAIN" "$CF_MODE" "$TRANSPORT" "$PANEL_PORT" "$BASE_PATH" "$TRANSPORT_PATH"
