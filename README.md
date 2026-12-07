@@ -22,15 +22,15 @@
 
 Скрипт не меняет SSH-порт, UFW/iptables, Docker и посторонние службы намеренно.
 
-## Запуск
+## Установка одной командой
+
+Выполнить на новом VPS от имени `root`. Команда обновляет список пакетов, устанавливает Git, удаляет прежнюю копию каталога проекта (если она есть), заново клонирует репозиторий и запускает установщик:
 
 ```bash
-apt-get install -y git
-rm -rf /root/cdn-set2
-git clone https://github.com/DGK2026/cdn-set2.git /root/cdn-set2
-cd /root/cdn-set2
-bash ./install-cdn.sh
+cd /root && apt-get update && apt-get install -y git && rm -rf /root/cdn-set2 && git clone https://github.com/DGK2026/cdn-set2.git /root/cdn-set2 && cd /root/cdn-set2 && bash ./install-cdn.sh
 ```
+
+Установщик запросит параметры домена, Cloudflare и 3X-UI. Для стандартного варианта Cloudflare Proxy и транспорта XHTTP можно нажимать Enter на соответствующих вопросах, если в квадратных скобках указаны значения `[proxy]` и `[xhttp]`.
 
 В режиме Cloudflare Proxy скрипт запросит адрес и SSH-пользователя источника сертификатов (по умолчанию `root`) и скопирует из `/etc/ssl/cf/` файлы `origin.crt`, `origin.key`, `cloudflare-aop.pem`. Сертификаты проверяются до установки.
 
