@@ -26,10 +26,10 @@
 
 ```bash
 apt-get install -y git
-git clone https://github.com/DGK2026/cdn-set2.git
-cd cdn-set2
-chmod 700 install-cdn.sh
-./install-cdn.sh
+rm -rf /root/cdn-set2
+git clone https://github.com/DGK2026/cdn-set2.git /root/cdn-set2
+cd /root/cdn-set2
+bash ./install-cdn.sh
 ```
 
 В режиме Cloudflare Proxy скрипт запросит адрес и SSH-пользователя источника сертификатов (по умолчанию `root`) и скопирует из `/etc/ssl/cf/` файлы `origin.crt`, `origin.key`, `cloudflare-aop.pem`. Сертификаты проверяются до установки.
