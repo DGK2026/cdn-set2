@@ -48,10 +48,12 @@ command -v ss >/dev/null || die "ss is required."
 log "CDN Installer $VERSION"
 prompt DOMAIN "Full hostname for this VPS (example cdn.example.com)"
 [[ "$DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}$ ]] || die "Enter a valid full domain name."
-prompt CF_MODE "Cloudflare mode (proxy or dns-only)"
+read -r -p "Cloudflare mode [proxy] (proxy or dns-only): " CF_MODE
+CF_MODE="${CF_MODE:-proxy}"
 CF_MODE="$(printf '%s' "$CF_MODE" | tr '[:upper:]' '[:lower:]')"
 [[ "$CF_MODE" == proxy || "$CF_MODE" == dns-only ]] || die "Choose proxy or dns-only."
-prompt TRANSPORT "Transport (xhttp, ws or grpc)"
+read -r -p "Transport [xhttp] (xhttp, ws or grpc): " TRANSPORT
+TRANSPORT="${TRANSPORT:-xhttp}"
 if [[ "$CF_MODE" == dns-only ]]; then
   prompt ACME_EMAIL "Email for ACME certificate renewal"
   [[ "$ACME_EMAIL" == *@*.* ]] || die "Invalid ACME email address."
