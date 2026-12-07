@@ -289,44 +289,44 @@ systemctl reload nginx
 nginx -t || die "Nginx configuration test failed after VLESS route installation."
 systemctl reload nginx || die "Nginx reload failed."
 # Print one compact, aligned completion report. Never print passwords or UUIDs here.
-printf '\\n'
-printf '%s\\n' '============================================================'
-printf '%s\\n' '                 CDN SET 2 — ГОТОВО'
-printf '%s\\n' '============================================================'
-printf '\\n'
-printf '  %-22s %s\\n' 'Домен:' "$DOMAIN"
-printf '  %-22s %s\\n' 'Cloudflare:' "$CF_MODE"
-printf '\\n'
-printf '%s\\n' '  [ ВЕБ-САЙТ И ПАНЕЛЬ ]'
-printf '  %-22s %s\\n' 'Сайт-заглушка:' "https://$DOMAIN/"
-printf '  %-22s %s\\n' 'Панель 3X-UI:' "https://$DOMAIN$BASE_PATH"
-printf '  %-22s %s\\n' 'Локальный порт панели:' "$PANEL_PORT"
-printf '\\n'
-printf '%s\\n' '  [ VLESS ]'
-printf '  %-22s %s\\n' 'Транспорт:' "$TRANSPORT"
-printf '  %-22s %s\\n' 'Путь:' "$TRANSPORT_PATH"
-printf '  %-22s %s\\n' 'Локальный порт Xray:' "$XRAY_LOCAL_PORT"
-printf '  %-22s %s\\n' 'ID inbound:' "$INBOUND_ID"
-printf '\\n'
-printf '%s\\n' '  [ КЛИЕНТСКИЕ ССЫЛКИ ]'
-printf '  %-22s %s\\n' 'Количество:' '10'
-printf '  %-22s %s\\n' 'Файл:' "$CLIENTS_FILE"
-printf '  %-22s %s\\n' 'Права доступа:' '600 (только root)'
+printf '\n'
+printf '%s\n' '============================================================'
+printf '%s\n' '                 CDN SET 2 — ГОТОВО'
+printf '%s\n' '============================================================'
+printf '\n'
+printf '  %-22s %s\n' 'Домен:' "$DOMAIN"
+printf '  %-22s %s\n' 'Cloudflare:' "$CF_MODE"
+printf '\n'
+printf '%s\n' '  [ ВЕБ-САЙТ И ПАНЕЛЬ ]'
+printf '  %-22s %s\n' 'Сайт-заглушка:' "https://$DOMAIN/"
+printf '  %-22s %s\n' 'Панель 3X-UI:' "https://$DOMAIN$BASE_PATH"
+printf '  %-22s %s\n' 'Локальный порт панели:' "$PANEL_PORT"
+printf '\n'
+printf '%s\n' '  [ VLESS ]'
+printf '  %-22s %s\n' 'Транспорт:' "$TRANSPORT"
+printf '  %-22s %s\n' 'Путь:' "$TRANSPORT_PATH"
+printf '  %-22s %s\n' 'Локальный порт Xray:' "$XRAY_LOCAL_PORT"
+printf '  %-22s %s\n' 'ID inbound:' "$INBOUND_ID"
+printf '\n'
+printf '%s\n' '  [ КЛИЕНТСКИЕ ССЫЛКИ ]'
+printf '  %-22s %s\n' 'Количество:' '10'
+printf '  %-22s %s\n' 'Файл:' "$CLIENTS_FILE"
+printf '  %-22s %s\n' 'Права доступа:' '600 (только root)'
 printf '  Получить файл: подключитесь к VPS по SFTP под root и скачайте clients.txt из /root/.'
-printf '\\n'
-printf '%s\\n' '  [ ИТОГОВАЯ ПРОВЕРКА ]'
-printf '  %-22s %s\\n' 'Конфигурация Nginx:' 'OK (nginx -t)'
+printf '\n'
+printf '%s\n' '  [ ИТОГОВАЯ ПРОВЕРКА ]'
+printf '  %-22s %s\n' 'Конфигурация Nginx:' 'OK (nginx -t)'
 if systemctl is-active --quiet nginx; then
-  printf '  %-22s %s\\n' 'Служба Nginx:' 'АКТИВНА'
+  printf '  %-22s %s\n' 'Служба Nginx:' 'АКТИВНА'
 else
-  printf '  %-22s %s\\n' 'Служба Nginx:' 'НЕ АКТИВНА'
+  printf '  %-22s %s\n' 'Служба Nginx:' 'НЕ АКТИВНА'
 fi
 if systemctl is-active --quiet x-ui; then
-  printf '  %-22s %s\\n' 'Служба 3X-UI:' 'АКТИВНА'
+  printf '  %-22s %s\n' 'Служба 3X-UI:' 'АКТИВНА'
 else
-  printf '  %-22s %s\\n' 'Служба 3X-UI:' 'НЕ АКТИВНА'
+  printf '  %-22s %s\n' 'Служба 3X-UI:' 'НЕ АКТИВНА'
 fi
-printf '\\n'
-printf '%s\\n' '============================================================'
-printf '%s\\n' '      Установка завершена. Данные сохранены на VPS.'
-printf '%s\\n' '============================================================'
+printf '\n'
+printf '%s\n' '============================================================'
+printf '%s\n' '      Установка завершена. Данные сохранены на VPS.'
+printf '%s\n' '============================================================'
