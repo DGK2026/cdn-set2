@@ -202,7 +202,8 @@ CLIENTS_FILE="/root/clients.txt"
 INBOUND_ID="$(provision_vless_clients "$XUI_API_ROOT" "$DOMAIN" "$TRANSPORT" "$TRANSPORT_PATH" "$XRAY_LOCAL_PORT" "$CLIENTS_FILE")" || die "VLESS provisioning failed."
 unset XUI_USERNAME XUI_PASSWORD XUI_PANEL_PORT XUI_WEB_BASE_PATH
 
-mkdir -p "$WEB_ROOT"
+# The installer runs with umask 077; explicitly make the public document root traversable by Nginx.
+install -d -m 755 "$WEB_ROOT"
 [[ -f "$(dirname "$0")/templates/landing-page.html" ]] || die "Missing templates/landing-page.html. Run from a full repository checkout."
 install -m 644 "$(dirname "$0")/templates/landing-page.html" "$WEB_ROOT/index.html"
 sed -i 's|@@SITE_NAME@@|Northstar|g; s|@@ACCENT@@|#6b8cff|g' "$WEB_ROOT/index.html"
